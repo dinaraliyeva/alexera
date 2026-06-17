@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — ALEXERA</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="loginScreen" class="admin-login">
+  <div class="admin-login-box">
+    <div class="admin-login-logo">ALEXERA</div>
+    <div class="admin-login-sub">Admin Panel · Панель управления</div>
+    <label>Password / Пароль</label>
+    <input type="password" id="passwordInput" placeholder="Enter password…" onkeydown="if(event.key==='Enter')doLogin()">
+    <button onclick="doLogin()">Sign In / Войти</button>
+    <div class="admin-error" id="loginError" style="display:none;">Incorrect password. / Неверный пароль.</div>
+  </div>
+</div>
+
+<!-- ══ ADMIN APP ══ -->
+<div id="adminApp" class="admin-app">
+
+  <header class="admin-header">
+    <div class="admin-header-logo">
+      ALEXERA <span>Admin Panel</span>
+    </div>
+    <div class="admin-header-actions">
+      <button class="admin-btn admin-btn-outline" onclick="exportJSON()">Export JSON</button>
+      <button class="admin-btn admin-btn-primary" onclick="showAddForm()">+ Add Product</button>
+      <button class="admin-btn admin-btn-outline" onclick="doLogout()">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <div style="padding:24px 40px 0;max-width:1600px;margin:0 auto;">
+    <div class="admin-stats">
+      <div class="stat-card">
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-label">Total Products</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statCats">0</div>
+        <div class="stat-label">Categories</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statAvg">0</div>
+        <div class="stat-label">Avg Price (AED)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="admin-content">
+
+    <!-- Product Table -->
+    <div class="admin-panel">
+      <div class="admin-panel-title">
+        Products / Товары
+        <span style="font-family:var(--font-body);font-size:11px;font-weight:300;letter-spacing:0.08em;color:var(--silver-d)" id="tableCount"></span>
+      </div>
+
+      <!-- Filter bar -->
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap;">
+        <input type="text" id="filterSearch" oninput="renderTable()" placeholder="Search products…"
+          style="padding:8px 14px;border:1px solid var(--silver-l);font-family:var(--font-body);font-size:12px;font-weight:300;outline:none;color:var(--ink);min-width:200px;transition:border-color 0.3s;">
+        <select id="filterCat" onchange="renderTable()"
+          style="padding:8px 12px;border:1px solid var(--silver-l);font-family:var(--font-body);font-size:12px;font-weight:300;color:var(--ink);background:white;outline:none;cursor:pointer;">
+          <option value="">All Categories</option>
+          <option value="clothing">Clothing</option>
+          <option value="candles">Candles</option>
+          <option value="decor">Home Decor</option>
+          <option value="dreamcatchers">Dream Catchers</option>
+          <option value="art">Art & Prints</option>
+          <option value="accessories">Accessories</option>
+        </select>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="admin-table" id="productTable">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Name / Название</th>
+              <th>Category</th>
+              <th>Price (AED)</th>
+              <th>Badge</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" style="display:none;text-align:center;padding:60px 20px;color:var(--silver-d);">
+        <div style="font-family:var(--font-display);font-size:22px;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:8px;">No Products</div>
+        <div style="font-size:12px;font-weight:300;">Add your first product using the form →</div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Form -->
+    <div class="admin-panel">
+      <div class="admin-form-title" id="formTitle">Add Product / Добавить товар</div>
+      <input type="hidden" id="editId">
+
+      <div class="form-group">
+        <label>Product Name / Название *</label>
+        <input type="text" id="fName" placeholder="e.g. Silk Reverie Dress" required>
+      </div>
+
+      <div class="form-group">
+        <label>Russian Name / Название на русском</label>
+        <input type="text" id="fNameRu" placeholder="e.g. Шёлковое платье Reverie">
+      </div>
+
+      <div class="form-group">
+        <label>Category / Категория *</label>
+        <select id="fCat">
+          <option value="clothing">Clothing / Одежда</option>
+          <option value="candles">Candles / Свечи</option>
+          <option value="decor">Home Decor / Декор интерьера</option>
+          <option value="dreamcatchers">Dream Catchers / Ловцы снов</option>
+          <option value="art">Art & Prints / Картины</option>
+          <option value="accessories">Accessories / Аксессуары</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Price (AED) / Цена *</label>
+        <input type="number" id="fPrice" placeholder="e.g. 1480" min="0" step="10">
+      </div>
+
+      <div class="form-group">
+        <label>Badge</label>
+        <select id="fBadge">
+          <option value="">None</option>
+          <option value="New">New</option>
+          <option value="Sale">Sale</option>
+          <option value="Exclusive">Exclusive</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Description / Описание</label>
+        <textarea id="fDesc" placeholder="Product description in English…"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Primary Image URL / Основное фото</label>
+        <input type="url" id="fImg" placeholder="https://images.unsplash.com/…" oninput="previewImg('fImg','fImgPreview')">
+        <img id="fImgPreview" class="form-img-preview" alt="Preview">
+      </div>
+
+      <div class="form-group">
+        <label>Hover Image URL / Фото при наведении</label>
+        <input type="url" id="fImg2" placeholder="https://images.unsplash.com/…" oninput="previewImg('fImg2','fImg2Preview')">
+        <img id="fImg2Preview" class="form-img-preview" alt="Preview">
+      </div>
+
+      <div class="form-actions">
+        <button class="form-save" onclick="saveProduct()">Save Product / Сохранить</button>
+        <button class="form-cancel" onclick="resetForm()">Cancel / Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back to site -->
+  <div style="text-align:center;padding:24px;border-top:1px solid var(--silver-l);margin-top:20px;">
+    <a href="index.html" style="font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:var(--silver-d);font-weight:300;transition:color 0.3s;" onmouseover="this.style.color='var(--rose-d)'" onmouseout="this.style.color='var(--silver-d)'">← Back to Website / На сайт</a>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'alexera_products';
+const PASS = 'alexera2024';
+
+// Default seed products
+const DEFAULT_PRODUCTS = [
+  { id:1,  name:'Silk Reverie Dress',       nameRu:'Шёлковое платье Reverie',   cat:'clothing',      price:1480, badge:'New',  desc:'A fluid masterpiece in silk blend, capturing the essence of Dubai\'s golden evenings.', img:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80', img2:'https://images.unsplash.com/photo-1594938298603-c8148c4b4cac?w=600&q=80' },
+  { id:2,  name:'Desert Bloom Kaftan',       nameRu:'Кафтан Desert Bloom',        cat:'clothing',      price:2200, badge:'',     desc:'An ethereal kaftan inspired by the desert in bloom.', img:'https://images.unsplash.com/photo-1594938298603-c8148c4b4cac?w=600&q=80', img2:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80' },
+  { id:3,  name:'Midnight Rose Candle',      nameRu:'Свеча Midnight Rose',        cat:'candles',       price:280,  badge:'',     desc:'Hand-poured soy wax candle with rose and oud fragrance.', img:'https://images.unsplash.com/photo-1602607975690-a455f49fc6ab?w=600&q=80', img2:'https://images.unsplash.com/photo-1616046229478-9901c5536a45?w=600&q=80' },
+  { id:4,  name:'Oud & Saffron Candle',      nameRu:'Свеча Oud & Saffron',        cat:'candles',       price:340,  badge:'New',  desc:'Luxurious blend of Arabic oud and Persian saffron.', img:'https://images.unsplash.com/photo-1616046229478-9901c5536a45?w=600&q=80', img2:'https://images.unsplash.com/photo-1602607975690-a455f49fc6ab?w=600&q=80' },
+  { id:5,  name:'Aurore Wall Sculpture',     nameRu:'Настенная скульптура Aurore', cat:'decor',         price:640,  badge:'Sale', desc:'Abstract gold-leaf wall art inspired by Dubai sunrises.', img:'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=80', img2:'https://images.unsplash.com/photo-1567016432779-094069958ea5?w=600&q=80' },
+  { id:6,  name:'Gold Leaf Vase',            nameRu:'Ваза с золотом',              cat:'decor',         price:480,  badge:'',     desc:'Handcrafted ceramic vase with 24k gold leaf detailing.', img:'https://images.unsplash.com/photo-1567016432779-094069958ea5?w=600&q=80', img2:'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=80' },
+  { id:7,  name:'Lunar Dream Catcher',       nameRu:'Ловец снов Lunar',            cat:'dreamcatchers', price:390,  badge:'New',  desc:'Handmade dream catcher with moonstone beads and rose feathers.', img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80', img2:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80&fit=crop' },
+  { id:8,  name:'Abstract Dubai Print',      nameRu:'Абстракция Дубай',            cat:'art',           price:750,  badge:'',     desc:'Limited edition fine art print on 300gsm archival paper.', img:'https://images.unsplash.com/photo-1541367777708-7905fe3296c0?w=600&q=80', img2:'https://images.unsplash.com/photo-1541367777708-7905fe3296c0?w=600&q=80&fit=crop' },
+  { id:9,  name:'Velour Tote Dubai',         nameRu:'Велюровая сумка Dubai',       cat:'accessories',   price:920,  badge:'',     desc:'Structured velour tote with gold hardware and embossed ALEXERA logo.', img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&q=80', img2:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&q=80&fit=crop' },
+  { id:10, name:'Pearl Silk Scarf',          nameRu:'Шёлковый шарф Pearl',         cat:'accessories',   price:460,  badge:'Sale', desc:'100% silk twill scarf with hand-rolled edges and exclusive ALEXERA print.', img:'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&q=80', img2:'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&q=80&fit=crop' },
+];
+
+// Auth
+function doLogin() {
+  const val = document.getElementById('passwordInput').value;
+  if (val === PASS) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminApp').classList.add('visible');
+    initAdmin();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('passwordInput').focus();
+  }
+}
+
+function doLogout() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('adminApp').classList.remove('visible');
+  document.getElementById('passwordInput').value = '';
+  document.getElementById('loginError').style.display = 'none';
+}
+
+// Storage
+function getProducts() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_PRODUCTS));
+    return DEFAULT_PRODUCTS;
+  }
+  return JSON.parse(raw);
+}
+
+function saveProducts(products) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+}
+
+function initAdmin() {
+  getProducts(); // ensure defaults seeded
+  renderTable();
+  updateStats();
+}
+
+function renderTable() {
+  const products = getProducts();
+  const search = document.getElementById('filterSearch').value.toLowerCase();
+  const catFilter = document.getElementById('filterCat').value;
+
+  let filtered = products.filter(p => {
+    const matchSearch = !search || p.name.toLowerCase().includes(search) || (p.nameRu||'').toLowerCase().includes(search);
+    const matchCat = !catFilter || p.cat === catFilter;
+    return matchSearch && matchCat;
+  });
+
+  const tbody = document.getElementById('tableBody');
+  document.getElementById('tableCount').textContent = filtered.length + ' items';
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('productTable').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('productTable').style.display = 'table';
+
+  const catLabels = { clothing:'Clothing', candles:'Candles', decor:'Home Decor', dreamcatchers:'Dream Catchers', art:'Art & Prints', accessories:'Accessories' };
+
+  tbody.innerHTML = filtered.map(p => `
+    <tr>
+      <td>
+        ${p.img ? `<img class="admin-table-img" src="${p.img}" alt="${p.name}" onerror="this.style.background='var(--bl)'">` : `<div class="admin-table-img" style="background:var(--bl);"></div>`}
+      </td>
+      <td>
+        <div style="font-weight:300;font-size:13px;">${p.name}</div>
+        ${p.nameRu ? `<div style="font-size:10px;color:var(--silver-d);margin-top:2px;">${p.nameRu}</div>` : ''}
+      </td>
+      <td><span class="cat-badge">${catLabels[p.cat] || p.cat}</span></td>
+      <td style="font-family:var(--font-display);font-weight:300;font-size:15px;letter-spacing:0.04em;">${Number(p.price).toLocaleString()}</td>
+      <td>${p.badge ? `<span style="font-size:9px;letter-spacing:0.14em;text-transform:uppercase;padding:3px 10px;background:${p.badge==='Sale'?'var(--rose-l)':'var(--silver-l)'};color:${p.badge==='Sale'?'var(--rose-d)':'var(--silver-d)'};">${p.badge}</span>` : '<span style="color:var(--silver);font-size:11px;">—</span>'}</td>
+      <td>
+        <div class="actions">
+          <button class="btn-edit" onclick="editProduct(${p.id})">Edit</button>
+          <button class="btn-delete" onclick="deleteProduct(${p.id})">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function updateStats() {
+  const products = getProducts();
+  document.getElementById('statTotal').textContent = products.length;
+  const cats = new Set(products.map(p => p.cat));
+  document.getElementById('statCats').textContent = cats.size;
+  const avg = products.length ? Math.round(products.reduce((s,p)=>s+Number(p.price),0)/products.length) : 0;
+  document.getElementById('statAvg').textContent = avg.toLocaleString();
+}
+
+function showAddForm() {
+  resetForm();
+  document.getElementById('formTitle').textContent = 'Add Product / Добавить товар';
+  document.getElementById('fName').focus();
+}
+
+function editProduct(id) {
+  const products = getProducts();
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('formTitle').textContent = 'Edit Product / Редактировать';
+  document.getElementById('editId').value = id;
+  document.getElementById('fName').value = p.name;
+  document.getElementById('fNameRu').value = p.nameRu || '';
+  document.getElementById('fCat').value = p.cat;
+  document.getElementById('fPrice').value = p.price;
+  document.getElementById('fBadge').value = p.badge || '';
+  document.getElementById('fDesc').value = p.desc || '';
+  document.getElementById('fImg').value = p.img || '';
+  document.getElementById('fImg2').value = p.img2 || '';
+  previewImg('fImg', 'fImgPreview');
+  previewImg('fImg2', 'fImg2Preview');
+  document.querySelector('.admin-panel:last-child').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function deleteProduct(id) {
+  if (!confirm('Delete this product? / Удалить товар?')) return;
+  let products = getProducts();
+  products = products.filter(p => p.id !== id);
+  saveProducts(products);
+  renderTable();
+  updateStats();
+}
+
+function saveProduct() {
+  const name = document.getElementById('fName').value.trim();
+  const price = parseFloat(document.getElementById('fPrice').value);
+  if (!name) { alert('Please enter a product name.'); return; }
+  if (!price || price < 0) { alert('Please enter a valid price.'); return; }
+
+  const products = getProducts();
+  const editId = document.getElementById('editId').value;
+  const product = {
+    id: editId ? parseInt(editId) : Date.now(),
+    name,
+    nameRu: document.getElementById('fNameRu').value.trim(),
+    cat: document.getElementById('fCat').value,
+    price,
+    badge: document.getElementById('fBadge').value,
+    desc: document.getElementById('fDesc').value.trim(),
+    img: document.getElementById('fImg').value.trim(),
+    img2: document.getElementById('fImg2').value.trim(),
+  };
+
+  if (editId) {
+    const idx = products.findIndex(p => p.id === parseInt(editId));
+    if (idx > -1) products[idx] = product;
+    else products.push(product);
+  } else {
+    products.push(product);
+  }
+
+  saveProducts(products);
+  renderTable();
+  updateStats();
+  resetForm();
+
+  // Visual feedback
+  const btn = document.querySelector('.form-save');
+  btn.textContent = '✓ Saved!';
+  btn.style.background = 'var(--lilac-d)';
+  setTimeout(() => {
+    btn.textContent = 'Save Product / Сохранить';
+    btn.style.background = '';
+  }, 2000);
+}
+
+function resetForm() {
+  document.getElementById('formTitle').textContent = 'Add Product / Добавить товар';
+  document.getElementById('editId').value = '';
+  ['fName','fNameRu','fPrice','fDesc','fImg','fImg2'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fCat').value = 'clothing';
+  document.getElementById('fBadge').value = '';
+  document.getElementById('fImgPreview').style.display = 'none';
+  document.getElementById('fImg2Preview').style.display = 'none';
+}
+
+function previewImg(inputId, previewId) {
+  const url = document.getElementById(inputId).value.trim();
+  const preview = document.getElementById(previewId);
+  if (url) {
+    preview.src = url;
+    preview.style.display = 'block';
+    preview.onerror = () => { preview.style.display = 'none'; };
+  } else {
+    preview.style.display = 'none';
+  }
+}
+
+function exportJSON() {
+  const products = getProducts();
+  const blob = new Blob([JSON.stringify(products, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'alexera_products_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Allow Enter key on password
+document.getElementById('passwordInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') doLogin();
+});
+</script>
+</body>
+</html>

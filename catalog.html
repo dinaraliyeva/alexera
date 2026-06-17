@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Каталог — ALEXERA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,200;0,300;0,400;1,200;1,300&family=Inter:wght@200;300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- SEARCH -->
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-box">
+    <input type="text" placeholder="Поиск товаров...">
+    <button onclick="document.getElementById('searchOverlay').classList.remove('open')">✕</button>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Вход</button>
+      <button class="auth-tab" data-tab="register" onclick="switchAuthTab('register')">Регистрация</button>
+    </div>
+    <div class="auth-form active" id="form-login">
+      <input type="email" id="loginEmail" placeholder="Email">
+      <input type="password" id="loginPass" placeholder="Пароль">
+      <button class="btn-primary" onclick="doLogin()">ВОЙТИ</button>
+      <p class="auth-hint" onclick="switchAuthTab('register')">Нет аккаунта? Зарегистрироваться</p>
+    </div>
+    <div class="auth-form" id="form-register">
+      <input type="text" id="regName" placeholder="Имя">
+      <input type="email" id="regEmail" placeholder="Email">
+      <input type="password" id="regPass" placeholder="Пароль">
+      <input type="password" id="regConfirm" placeholder="Подтвердите пароль">
+      <button class="btn-primary" onclick="doRegister()">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+      <p class="auth-hint" onclick="switchAuthTab('login')">Уже есть аккаунт? Войти</p>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="promo-bar">Бесплатная доставка по ОАЭ от AED 300 &nbsp;·&nbsp; Бесплатный возврат</div>
+  <div class="header-row">
+    <nav class="header-nav">
+      <a href="catalog.html?cat=clothing">ОДЕЖДА</a>
+      <a href="catalog.html?cat=candles">СВЕЧИ</a>
+      <a href="catalog.html?cat=decor">ДЕКОР</a>
+      <a href="catalog.html?cat=dreamcatchers">ЛОВЦЫ СНОВ</a>
+      <a href="catalog.html?cat=art">КАРТИНЫ</a>
+      <a href="catalog.html?cat=accessories">АКСЕССУАРЫ</a>
+    </nav>
+    <div class="header-logo">
+      <a href="index.html"><span class="logo-wordmark">ALEXERA</span></a>
+    </div>
+    <div class="header-icons">
+      <button onclick="document.getElementById('searchOverlay').classList.add('open')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <a href="wishlist.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </a>
+      <div class="account-wrap">
+        <button onclick="toggleAccountDropdown()" id="accountBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+        <div class="account-dropdown" id="accountDropdown">
+          <a href="account.html">Личный кабинет</a>
+          <a href="wishlist.html">Избранное</a>
+          <a href="#" onclick="doLogout()">Выйти</a>
+        </div>
+      </div>
+      <a href="#" class="cart-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="cart-badge">0</span>
+      </a>
+    </div>
+  </div>
+  <div class="header-subnav">
+    <a href="catalog.html?cat=clothing">ОДЕЖДА</a>
+    <a href="catalog.html?cat=candles">СВЕЧИ</a>
+    <a href="catalog.html?cat=decor">ДЕКОР</a>
+    <a href="catalog.html?cat=dreamcatchers">ЛОВЦЫ СНОВ</a>
+    <a href="catalog.html?cat=art">КАРТИНЫ</a>
+    <a href="catalog.html?cat=accessories">АКСЕССУАРЫ</a>
+  </div>
+</header>
+<div class="catalog-wrap">
+  <aside class="catalog-sidebar">
+    <div id="f-price" class="filter-group">
+      <div class="filter-title">Цена</div>
+      <div class="filter-options">
+        <label><input type="checkbox"> До AED 500</label>
+        <label><input type="checkbox"> AED 500–1000</label>
+        <label><input type="checkbox"> AED 1000–2000</label>
+        <label><input type="checkbox"> От AED 2000</label>
+      </div>
+    </div>
+    <div id="f-size" class="filter-group">
+      <div class="filter-title">Размер</div>
+      <div class="size-grid">
+        <button class="size-chip">XS</button><button class="size-chip">S</button>
+        <button class="size-chip">M</button><button class="size-chip">L</button>
+        <button class="size-chip">XL</button><button class="size-chip">XXL</button>
+      </div>
+    </div>
+    <div id="f-color" class="filter-group">
+      <div class="filter-title">Цвет</div>
+      <div class="filter-options">
+        <label><input type="checkbox"> Чёрный</label>
+        <label><input type="checkbox"> Белый</label>
+        <label><input type="checkbox"> Розовый</label>
+        <label><input type="checkbox"> Сиреневый</label>
+        <label><input type="checkbox"> Бежевый</label>
+      </div>
+    </div>
+    <div id="f-length" class="filter-group">
+      <div class="filter-title">Длина</div>
+      <div class="filter-options">
+        <label><input type="checkbox"> Мини</label>
+        <label><input type="checkbox"> Миди</label>
+        <label><input type="checkbox"> Макси</label>
+      </div>
+    </div>
+    <div id="f-fit" class="filter-group">
+      <div class="filter-title">Посадка</div>
+      <div class="filter-options">
+        <label><input type="checkbox"> Свободная</label>
+        <label><input type="checkbox"> Приталенная</label>
+        <label><input type="checkbox"> Прямая</label>
+      </div>
+    </div>
+    <div id="f-scent" class="filter-group">
+      <div class="filter-title">Аромат</div>
+      <div class="filter-options">
+        <label><input type="checkbox"> Ваниль</label>
+        <label><input type="checkbox"> Роза</label>
+        <label><input type="checkbox"> Сандал</label>
+        <label><input type="checkbox"> Лаванда</label>
+        <label><input type="checkbox"> Уд</label>
+      </div>
+    </div>
+    <div id="f-material" class="filter-group">
+      <div class="filter-title">Материал</div>
+      <div class="filter-options">
+        <label><input type="checkbox"> Дерево</label>
+        <label><input type="checkbox"> Керамика</label>
+        <label><input type="checkbox"> Металл</label>
+        <label><input type="checkbox"> Стекло</label>
+      </div>
+    </div>
+    <div id="f-style" class="filter-group">
+      <div class="filter-title">Стиль</div>
+      <div class="filter-options">
+        <label><input type="checkbox"> Абстракция</label>
+        <label><input type="checkbox"> Портрет</label>
+        <label><input type="checkbox"> Пейзаж</label>
+        <label><input type="checkbox"> Минимализм</label>
+      </div>
+    </div>
+    <div id="f-canvas" class="filter-group">
+      <div class="filter-title">Размер холста</div>
+      <div class="filter-options">
+        <label><input type="checkbox"> 30×40 см</label>
+        <label><input type="checkbox"> 50×70 см</label>
+        <label><input type="checkbox"> 60×80 см</label>
+        <label><input type="checkbox"> 100×120 см</label>
+      </div>
+    </div>
+    <div id="f-dcsize" class="filter-group">
+      <div class="filter-title">Размер</div>
+      <div class="filter-options">
+        <label><input type="checkbox"> Маленький</label>
+        <label><input type="checkbox"> Средний</label>
+        <label><input type="checkbox"> Большой</label>
+      </div>
+    </div>
+  </aside>
+
+  <div class="catalog-main">
+    <div class="catalog-toolbar">
+      <span class="catalog-title" id="catTitle">Все товары</span>
+      <select class="sort-select">
+        <option>Популярные</option>
+        <option>Цена: по возрастанию</option>
+        <option>Цена: по убыванию</option>
+        <option>Новинки</option>
+      </select>
+    </div>
+    <div class="catalog-grid">
+      <a href="product.html" class="product-card">
+        <div class="product-img"><img class="img-main" src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600&q=80" alt=""><img class="img-hover" src="https://images.unsplash.com/photo-1594938298603-c8148c4b4cac?w=600&q=80" alt=""><button class="wishlist-btn" data-id="c1" onclick="toggleWishlist(event,'c1','Шёлковое платье','AED 1 250','')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div>
+        <span class="product-brand">ALEXERA</span><span class="product-name">Шёлковое платье миди</span><span class="product-price">AED 1 250</span>
+      </a>
+      <a href="product.html" class="product-card">
+        <div class="product-img"><img class="img-main" src="https://images.unsplash.com/photo-1602607975690-a455f49fc6ab?w=600&q=80" alt=""><img class="img-hover" src="https://images.unsplash.com/photo-1616046229478-9901c5536a45?w=600&q=80" alt=""><button class="wishlist-btn" data-id="c2" onclick="toggleWishlist(event,'c2','Свеча Уд','AED 380','')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div>
+        <span class="product-brand">ALEXERA</span><span class="product-name">Свеча «Уд и роза»</span><span class="product-price">AED 380</span>
+      </a>
+      <a href="product.html" class="product-card">
+        <div class="product-img"><img class="img-main" src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=80" alt=""><img class="img-hover" src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=600&q=80" alt=""><button class="wishlist-btn" data-id="c3" onclick="toggleWishlist(event,'c3','Ваза','AED 520','')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div>
+        <span class="product-brand">ALEXERA</span><span class="product-name">Керамическая ваза</span><span class="product-price">AED 520</span>
+      </a>
+      <a href="product.html" class="product-card">
+        <div class="product-img"><img class="img-main" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt=""><img class="img-hover" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt=""><button class="wishlist-btn" data-id="c4" onclick="toggleWishlist(event,'c4','Ловец снов','AED 290','')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div>
+        <span class="product-brand">ALEXERA</span><span class="product-name">Ловец снов «Луна»</span><span class="product-price">AED 290</span>
+      </a>
+      <a href="product.html" class="product-card">
+        <div class="product-img"><img class="img-main" src="https://images.unsplash.com/photo-1541367777708-7905fe3296c0?w=600&q=80" alt=""><img class="img-hover" src="https://images.unsplash.com/photo-1541367777708-7905fe3296c0?w=600&q=80" alt=""><button class="wishlist-btn" data-id="c5" onclick="toggleWishlist(event,'c5','Картина','AED 1 800','')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div>
+        <span class="product-brand">ALEXERA</span><span class="product-name">Картина «Золотой закат»</span><span class="product-price">AED 1 800</span>
+      </a>
+      <a href="product.html" class="product-card">
+        <div class="product-img"><img class="img-main" src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&q=80" alt=""><img class="img-hover" src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&q=80" alt=""><button class="wishlist-btn" data-id="c6" onclick="toggleWishlist(event,'c6','Сумка','AED 2 100','')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button></div>
+        <span class="product-brand">ALEXERA</span><span class="product-name">Кожаная сумка-тоут</span><span class="product-price">AED 2 100</span>
+      </a>
+    </div>
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo-wordmark">ALEXERA</span>
+      <p class="footer-desc">Кураторский люкс-шопинг в Дубае. Мода, декор и стиль жизни — всё в одном месте.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Магазин</h4>
+      <a href="catalog.html?cat=clothing">Одежда</a>
+      <a href="catalog.html?cat=candles">Свечи</a>
+      <a href="catalog.html?cat=decor">Декор</a>
+      <a href="catalog.html?cat=dreamcatchers">Ловцы снов</a>
+      <a href="catalog.html?cat=art">Картины</a>
+      <a href="catalog.html?cat=accessories">Аксессуары</a>
+    </div>
+    <div class="footer-col">
+      <h4>Сервис</h4>
+      <a href="#">Доставка и возврат</a>
+      <a href="#">О бренде</a>
+      <a href="#">Контакты</a>
+      <a href="#">FAQ</a>
+    </div>
+    <div class="footer-col">
+      <h4>Аккаунт</h4>
+      <a href="account.html">Личный кабинет</a>
+      <a href="wishlist.html">Избранное</a>
+      <a href="#">Мои заказы</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2024 ALEXERA. Все права защищены.</div>
+</footer>
+<script src="js/auth.js"></script>
+<script>
+const cat = new URLSearchParams(location.search).get('cat');
+const names = {clothing:'Одежда',candles:'Свечи',decor:'Декор интерьера',dreamcatchers:'Ловцы снов',art:'Картины',accessories:'Аксессуары'};
+if(cat && names[cat]) document.getElementById('catTitle').textContent = names[cat];
+// Mark active subnav
+document.querySelectorAll('.header-subnav a').forEach(a=>{
+  if(a.href.includes('cat='+cat)) a.classList.add('active');
+});
+// Smart filters
+const show = {
+  clothing:['f-price','f-size','f-color','f-length','f-fit'],
+  candles:['f-price','f-color','f-scent'],
+  decor:['f-price','f-color','f-material'],
+  dreamcatchers:['f-price','f-color','f-dcsize'],
+  art:['f-price','f-style','f-canvas'],
+  accessories:['f-price','f-color','f-material'],
+};
+const all = ['f-price','f-size','f-color','f-length','f-fit','f-scent','f-material','f-style','f-canvas','f-dcsize'];
+const active = (cat && show[cat]) ? show[cat] : ['f-price','f-color'];
+all.forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=active.includes(id)?'block':'none'; });
+</script>
+</body>
+</html>

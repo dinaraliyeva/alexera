@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Избранное — ALEXERA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,200;0,300;0,400;1,200;1,300&family=Inter:wght@200;300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- SEARCH -->
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-box">
+    <input type="text" placeholder="Поиск товаров...">
+    <button onclick="document.getElementById('searchOverlay').classList.remove('open')">✕</button>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()">✕</button>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Вход</button>
+      <button class="auth-tab" data-tab="register" onclick="switchAuthTab('register')">Регистрация</button>
+    </div>
+    <div class="auth-form active" id="form-login">
+      <input type="email" id="loginEmail" placeholder="Email">
+      <input type="password" id="loginPass" placeholder="Пароль">
+      <button class="btn-primary" onclick="doLogin()">ВОЙТИ</button>
+      <p class="auth-hint" onclick="switchAuthTab('register')">Нет аккаунта? Зарегистрироваться</p>
+    </div>
+    <div class="auth-form" id="form-register">
+      <input type="text" id="regName" placeholder="Имя">
+      <input type="email" id="regEmail" placeholder="Email">
+      <input type="password" id="regPass" placeholder="Пароль">
+      <input type="password" id="regConfirm" placeholder="Подтвердите пароль">
+      <button class="btn-primary" onclick="doRegister()">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+      <p class="auth-hint" onclick="switchAuthTab('login')">Уже есть аккаунт? Войти</p>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="promo-bar">Бесплатная доставка по ОАЭ от AED 300 &nbsp;·&nbsp; Бесплатный возврат</div>
+  <div class="header-row">
+    <nav class="header-nav">
+      <a href="catalog.html?cat=clothing">ОДЕЖДА</a>
+      <a href="catalog.html?cat=candles">СВЕЧИ</a>
+      <a href="catalog.html?cat=decor">ДЕКОР</a>
+      <a href="catalog.html?cat=dreamcatchers">ЛОВЦЫ СНОВ</a>
+      <a href="catalog.html?cat=art">КАРТИНЫ</a>
+      <a href="catalog.html?cat=accessories">АКСЕССУАРЫ</a>
+    </nav>
+    <div class="header-logo">
+      <a href="index.html"><span class="logo-wordmark">ALEXERA</span></a>
+    </div>
+    <div class="header-icons">
+      <button onclick="document.getElementById('searchOverlay').classList.add('open')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <a href="wishlist.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </a>
+      <div class="account-wrap">
+        <button onclick="toggleAccountDropdown()" id="accountBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </button>
+        <div class="account-dropdown" id="accountDropdown">
+          <a href="account.html">Личный кабинет</a>
+          <a href="wishlist.html">Избранное</a>
+          <a href="#" onclick="doLogout()">Выйти</a>
+        </div>
+      </div>
+      <a href="#" class="cart-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="cart-badge">0</span>
+      </a>
+    </div>
+  </div>
+  <div class="header-subnav">
+    <a href="catalog.html?cat=clothing">ОДЕЖДА</a>
+    <a href="catalog.html?cat=candles">СВЕЧИ</a>
+    <a href="catalog.html?cat=decor">ДЕКОР</a>
+    <a href="catalog.html?cat=dreamcatchers">ЛОВЦЫ СНОВ</a>
+    <a href="catalog.html?cat=art">КАРТИНЫ</a>
+    <a href="catalog.html?cat=accessories">АКСЕССУАРЫ</a>
+  </div>
+</header>
+<div class="section" style="min-height:50vh;" id="wlContent">
+  <p class="section-sub">Моё</p>
+  <h2 class="section-label">Избранное</h2>
+  <div id="wlGrid" class="products-grid" style="margin-top:48px;"></div>
+</div>
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo-wordmark">ALEXERA</span>
+      <p class="footer-desc">Кураторский люкс-шопинг в Дубае. Мода, декор и стиль жизни — всё в одном месте.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Магазин</h4>
+      <a href="catalog.html?cat=clothing">Одежда</a>
+      <a href="catalog.html?cat=candles">Свечи</a>
+      <a href="catalog.html?cat=decor">Декор</a>
+      <a href="catalog.html?cat=dreamcatchers">Ловцы снов</a>
+      <a href="catalog.html?cat=art">Картины</a>
+      <a href="catalog.html?cat=accessories">Аксессуары</a>
+    </div>
+    <div class="footer-col">
+      <h4>Сервис</h4>
+      <a href="#">Доставка и возврат</a>
+      <a href="#">О бренде</a>
+      <a href="#">Контакты</a>
+      <a href="#">FAQ</a>
+    </div>
+    <div class="footer-col">
+      <h4>Аккаунт</h4>
+      <a href="account.html">Личный кабинет</a>
+      <a href="wishlist.html">Избранное</a>
+      <a href="#">Мои заказы</a>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2024 ALEXERA. Все права защищены.</div>
+</footer>
+<script src="js/auth.js"></script>
+<script>
+const user = getUser();
+const grid = document.getElementById('wlGrid');
+if(!user) {
+  grid.innerHTML = '<p style="font-family:var(--font-body);font-weight:300;color:var(--silver-d);grid-column:1/-1;padding:40px 0;text-align:center;">Войдите, чтобы видеть избранное. <a href="#" onclick="openAuth('login')" style="color:var(--rose-d);">Войти</a></p>';
+} else if(!user.wishlist||user.wishlist.length===0) {
+  grid.innerHTML = '<p style="font-family:var(--font-body);font-weight:300;color:var(--silver-d);grid-column:1/-1;padding:40px 0;text-align:center;">Список избранного пуст. <a href="catalog.html" style="color:var(--rose-d);">Перейти в каталог</a></p>';
+} else {
+  user.wishlist.forEach(item=>{
+    grid.innerHTML += `<a href="product.html" class="product-card"><div class="product-img"><img class="img-main" src="${item.img}" alt=""></div><span class="product-brand">ALEXERA</span><span class="product-name">${item.name}</span><span class="product-price">${item.price}</span></a>`;
+  });
+}
+</script>
+</body>
+</html>
